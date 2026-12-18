@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "omics16s/module_summary.schema.json",
+  "title": "Omics16S module summary (summary.json), schema version 1.0",
+  "description": "Written by every module in <output_dir>/<module>/summary.json, on success and on failure.",
+  "type": "object",
+  "required": ["schema_version", "module", "status", "exit_code", "started_at", "finished_at", "duration_seconds", "command",
+               "parameters", "inputs", "outputs", "metrics", "validation", "warnings", "errors", "resources", "software", "system"],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "module": { "type": "string", "enum": ["01_inventory_qc", "02_quality_assessment", "03_parameter_pilot", "04_dada2_asv", "05_taxonomy_genus", "06_tmm_cpm"] },
+    "description": { "type": "string" },
+    "status": { "type": "string", "enum": ["success", "failed"] },
+    "exit_code": { "type": "integer", "description": "0 success, 1 error, 2 usage, 3 input, 4 validation, 5 dependency" },
+    "started_at": { "type": "string", "description": "ISO 8601 local time with UTC offset" },
+    "finished_at": { "type": "string" },
+    "duration_seconds": { "type": "number" },
+    "config": {
+      "type": ["object", "null"],
+      "properties": { "path": { "type": "string" }, "md5": { "type": "string" }, "project_name": { "type": "string" } }
+    },
+    "command": { "type": "string" },
+    "parameters": { "type": ["object", "array"], "description": "Effective parameters of this module (configuration after defaults)." },
+    "inputs": { "type": "array", "items": { "$ref": "#/$defs/file" } },
+    "outputs": { "type": "array", "items": { "$ref": "#/$defs/file" } },
+    "metrics": { "type": ["object", "array"], "description": "Module-specific QC metrics; see docs/quality_control.md." },
+    "validation": {
+      "type": "array",
+      "items": {
+        "type": "object", "required": ["check", "passed"],
+        "properties": { "check": { "type": "string" }, "passed": { "type": "boolean" }, "detail": {} }
+      }
+    },
+    "warnings": { "type": "array", "items": { "type": "string" } },
+    "errors": {
+      "type": "array",
+      "items": {
+        "type": "object", "required": ["type", "message"],
+        "properties": { "type": { "type": "string", "enum": ["error", "usage", "input", "validation", "dependency"] }, "message": { "type": "string" } }
+      }
+    },
+    "resources": {
+      "type": "array",
+      "description": "One entry per external task run by this module (cached tasks are not repeated).",
+      "items": {
+        "type": "object",
+        "properties": {
+          "step": { "type": "string" }, "unit": { "type": "string" }, "variant": { "type": "string" },
+          "seconds": { "type": "number" }, "max_rss_bytes": { "type": ["number", "null", "string"] },
+          "status": { "type": "string" }, "finished": { "type": "string" }
+        }
+      }
+    },
+    "software": { "type": "object", "description": "Omics16S, R, platform, R package versions and the cutadapt version where used." },
+    "system": { "type": "object", "properties": { "os": {}, "os_release": {}, "machine": {}, "cpus": {} } }
+  },
+  "$defs": {
+    "file": {
+      "type": "object", "required": ["name", "path"],
+      "properties": { "name": { "type": "string" }, "path": { "type": "string" }, "bytes": { "type": ["number", "null"] }, "md5": { "type": ["string", "null"] } }
+    }
+  }
+}

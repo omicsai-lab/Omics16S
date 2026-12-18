@@ -1,0 +1,10 @@
+# Conda environment for the external tools used by Omics16S.
+# R packages are managed with renv (renv.lock); see docs/installation.md.
+name: omics16s
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python=3.12
+  - cutadapt=5.2
+  - pigz

@@ -1,0 +1,90 @@
+{
+  "_comment": "Omics16S configuration template. Copy this file, edit the paths and parameters, and pass it to each module with --config=FILE. Relative paths are resolved from the folder of the configuration file. Keys starting with '_' are comments. Omitted keys take the defaults shown here (see docs/configuration.md).",
+
+  "project_name": "my_16s_project",
+  "input_dir": "/path/to/fastq_folder",
+  "sample_sheet": null,
+  "output_dir": "results",
+  "work_dir": "/path/to/local_scratch/omics16s_work",
+  "threads": 4,
+  "seed": 1,
+
+  "files": {
+    "_comment": "Regular expression (PCRE) for FASTQ names with named groups: sample and read required; lane, chunk and version optional. A file whose version group is empty is the primary version. stats_suffix names optional provider summary files (e.g. '_stats.txt'); null disables reconciliation.",
+    "pattern": "^(?<sample>.+?)(_S[0-9]+)?(_(?<lane>L[0-9]{3}))?_R(?<read>[12])(_(?<chunk>[0-9]{3}))?(?<version>_trimmed)?\\.(fastq|fq)(\\.gz)?$",
+    "stats_suffix": null,
+    "primary_version": "raw"
+  },
+
+  "amplicon": {
+    "region": "V3-V4",
+    "primer_forward": "CCTACGGGNGGCWGCAG",
+    "primer_forward_name": "341F",
+    "primer_reverse": "GACTACHVGGGTATCTAATCC",
+    "primer_reverse_name": "805R",
+    "adapter": "CTGTCTCTTATACACATCT",
+    "expected_length": [380, 440]
+  },
+
+  "quality": {
+    "_comment": "binned_quality: the distinct quality values of binned-quality instruments (null for full-resolution qualities; module 01 reports the observed values). short_product_window: null = adapter peak +/- 5 positions.",
+    "binned_quality": [2, 12, 24, 40],
+    "max_read_length": null,
+    "chunk_size": 50000,
+    "primer_window": 25,
+    "primer_max_mismatch": 2,
+    "adapter_seed_length": 13,
+    "short_product_window": null,
+    "ee_thresholds": [1, 2, 3, 5],
+    "ee_report_lengths": [250, 200],
+    "dip_drop": 1,
+    "robust_z_threshold": 3.5,
+    "secondary_probe_reads": 10000
+  },
+
+  "integrity": { "chunk_records": 100000, "gzip_test": true, "checksum": true },
+
+  "focus_samples": [],
+
+  "cutadapt": {
+    "_comment": "executable: command name or path; the environment variable OMICS16S_CUTADAPT overrides it.",
+    "executable": "cutadapt",
+    "error_rate": 0.1,
+    "min_overlap_3prime": 10
+  },
+
+  "dada2": {
+    "_comment": "Truncation lengths refer to reads after primer removal; keep trunc_len[1] + trunc_len[2] >= expected_length[2] + 20.",
+    "trunc_len": [260, 220],
+    "trunc_q": 2,
+    "max_ee": [2, 2],
+    "max_n": 0,
+    "min_overlap": 12,
+    "max_mismatch": 0,
+    "nbases_error": 100000000,
+    "chimera_method": "consensus"
+  },
+
+  "pilot": {
+    "_comment": "Optional module 03. Each configuration is evaluated on the pilot samples; short_products is 'trim3' (3' read-through trimming) or 'none'.",
+    "n_typical": 4,
+    "ee_breaks": [0, 0.5, 1, 2, 3, 5, 10],
+    "configs": [
+      { "id": "A_q2", "short_products": "trim3", "trunc_len": [260, 220], "trunc_q": 2, "denoise": true },
+      { "id": "B_q2", "short_products": "trim3", "trunc_len": [250, 220], "trunc_q": 2, "denoise": true }
+    ]
+  },
+
+  "taxonomy": {
+    "_comment": "reference: a DADA2-formatted genus training set (FASTA, optionally gzipped), downloaded separately; set reference_md5 to its published checksum.",
+    "reference": "/path/to/reference/genus_training_set.fa.gz",
+    "reference_md5": null,
+    "reference_label": null,
+    "min_boot": 50,
+    "ranks": ["Kingdom", "Phylum", "Class", "Order", "Family", "Genus"],
+    "keep_kingdom": "Bacteria",
+    "exclude": { "Family": ["Mitochondria"], "Order": ["Chloroplast"] }
+  },
+
+  "normalization": { "tmm": { "enabled": true } }
+}

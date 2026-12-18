@@ -1,0 +1,45 @@
+{
+  "_comment": "Synthetic example. Generate the data first: Rscript examples/synthetic/make_synthetic_data.R. Relative paths are resolved from this file's folder.",
+  "project_name": "synthetic_example",
+  "input_dir": "data/fastq",
+  "sample_sheet": "data/sample_sheet.csv",
+  "output_dir": "output/results",
+  "work_dir": "output/work",
+  "threads": 4,
+  "seed": 1,
+  "files": {
+    "stats_suffix": "_stats.txt",
+    "primary_version": "raw"
+  },
+  "amplicon": {
+    "region": "V3-V4",
+    "primer_forward": "CCTACGGGNGGCWGCAG",
+    "primer_forward_name": "341F",
+    "primer_reverse": "GACTACHVGGGTATCTAATCC",
+    "primer_reverse_name": "805R",
+    "adapter": "CTGTCTCTTATACACATCT",
+    "expected_length": [380, 440]
+  },
+  "quality": {
+    "binned_quality": [2, 12, 24, 40],
+    "chunk_size": 20000
+  },
+  "focus_samples": ["SYN03"],
+  "cutadapt": { "executable": "cutadapt", "error_rate": 0.1, "min_overlap_3prime": 10 },
+  "dada2": { "trunc_len": [260, 220], "trunc_q": 2, "max_ee": [2, 2], "max_n": 0, "min_overlap": 12, "max_mismatch": 0 },
+  "pilot": {
+    "n_typical": 2,
+    "configs": [
+      { "id": "A_q2", "short_products": "trim3", "trunc_len": [260, 220], "trunc_q": 2, "denoise": true },
+      { "id": "B_q2", "short_products": "trim3", "trunc_len": [250, 220], "trunc_q": 2, "denoise": true },
+      { "id": "A_q0", "short_products": "trim3", "trunc_len": [260, 220], "trunc_q": 0, "denoise": true }
+    ]
+  },
+  "taxonomy": {
+    "reference": "data/toy_reference.fa",
+    "reference_md5": "a48f9f8ae24004cf2d939c43c7a38438",
+    "reference_label": "the synthetic toy reference (fictional genera)",
+    "min_boot": 50
+  },
+  "normalization": { "tmm": { "enabled": true } }
+}

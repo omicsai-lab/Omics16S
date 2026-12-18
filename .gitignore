@@ -1,0 +1,48 @@
+# Results, intermediate files and caches (never commit data or results)
+results/
+work/
+output/
+examples/synthetic/data/
+examples/synthetic/output/
+*.fastq
+*.fastq.gz
+*.fq
+*.fq.gz
+*.bam
+*.rds
+*.RData
+*.Rhistory
+.Rhistory
+.RData
+.Rproj.user/
+
+# Reference databases
+*.fa
+*.fa.gz
+*.fasta
+*.fasta.gz
+!tests/**/*.fa
+
+# Local configuration copies (keep config/config_template.json and examples/synthetic/config_example.json)
+*.local.json
+my_config*.json
+
+# renv
+renv/library/
+renv/staging/
+renv/local/
+renv/cache/
+renv/sandbox/
+
+# Python and conda
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# OS and editor files
+.DS_Store
+._*
+Thumbs.db
+.vscode/
+.idea/
